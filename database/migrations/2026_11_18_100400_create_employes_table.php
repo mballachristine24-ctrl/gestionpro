@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('employes', function (Blueprint $table) {
     $table->id();
-    $table->foreignId('user_id')->constrained('users')->onDelete('cascade');
+    $table->foreignId('user_id')->nullable()->constrained('users')->onDelete('cascade');
     $table->foreignId('manager_id')->nullable()->constrained('users')->onDelete('set null'); // Pour le module Manager ("Mon équipe")
     $table->string('matricule')->unique();
     $table->string('nom');
