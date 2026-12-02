@@ -8,7 +8,7 @@
     <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
- @include('components.toast')
+ @include('Components.toast')
     <fieldset class="mon-fieldset">
         
         <!-- CÔTÉ GAUCHE : Logo et textes explicatifs -->

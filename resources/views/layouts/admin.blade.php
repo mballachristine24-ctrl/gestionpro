@@ -11,7 +11,7 @@
 </head>
 
 <body>
-    @include('components.toast')
+    @include('Components.toast')
 
     <div class="dashboard">
 
