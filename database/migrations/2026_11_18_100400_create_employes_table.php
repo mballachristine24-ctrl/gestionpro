@@ -17,6 +17,7 @@ return new class extends Migration
     $table->foreignId('manager_id')->nullable()->constrained('users')->onDelete('set null'); // Pour le module Manager ("Mon équipe")
     $table->string('matricule')->unique();
     $table->string('nom');
+     $table->string('email');
     $table->string('prenom');
     $table->string('poste');
     $table->string('departement')->nullable();

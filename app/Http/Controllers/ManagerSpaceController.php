@@ -189,7 +189,6 @@ class ManagerSpaceController extends Controller
             'poste' => $request->poste,
             'departement' => $departementFinal,
             'date_embauche' => now(),
-            'solde_conges' => 25,
         ]);
 
         return back()->with('success', "Le collaborateur {$request->nom} {$request->prenom} a été ajouté au département {$departementFinal} (Mot de passe : password123) !");
@@ -225,7 +224,7 @@ class ManagerSpaceController extends Controller
         return view('Manager.centredevalidation', compact('demandes', 'filtre', 'departement'));
     }
 
-    public function approuverConge(Request $request, Conge $conge)
+        public function approuverConge(Request $request, Conge $conge)
     {
         $departement = $this->getDepartementManager();
         if ($departement && $conge->employe && trim($conge->employe->departement) !== $departement) {
@@ -245,7 +244,8 @@ class ManagerSpaceController extends Controller
 
         if ($employe) {
             $nbJours = Carbon::parse($conge->date_debut)->diffInDays(Carbon::parse($conge->date_fin)) + 1;
-            if ($typeLibelle !== 'HS') {
+
+            if ($typeLibelle !== 'HS' && \Illuminate\Support\Facades\Schema::hasColumn('employes', 'solde_conges')) {
                 $employe->solde_conges = max(0, ($employe->solde_conges ?? 25) - $nbJours);
                 $employe->save();
             }
@@ -260,12 +260,16 @@ class ManagerSpaceController extends Controller
                     $msgNotif .= " Commentaire du manager : « {$commentaire} »";
                 }
 
-                Notification::create([
+                $notifData = [
                     'user_id' => $employe->user_id,
                     'titre' => 'Demande approuvée par le Manager',
                     'message' => $msgNotif,
-                    'type' => 'conge',
-                ]);
+                ];
+                if (\Illuminate\Support\Facades\Schema::hasColumn('notifications', 'type')) {
+                    $notifData['type'] = 'conge';
+                }
+
+                Notification::create($notifData);
             }
         }
 
@@ -300,12 +304,16 @@ class ManagerSpaceController extends Controller
                 $msgNotif .= " Motif du manager : « {$commentaire} »";
             }
 
-            Notification::create([
+            $notifData = [
                 'user_id' => $employe->user_id,
                 'titre' => 'Demande refusée par le Manager',
                 'message' => $msgNotif,
-                'type' => 'conge',
-            ]);
+            ];
+            if (\Illuminate\Support\Facades\Schema::hasColumn('notifications', 'type')) {
+                $notifData['type'] = 'conge';
+            }
+
+            Notification::create($notifData);
         }
 
         return back()->with('success', 'Demande refusée et collaborateur notifié.');
