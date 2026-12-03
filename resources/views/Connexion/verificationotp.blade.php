@@ -7,7 +7,7 @@
     <title>Vérification OTP</title>
 </head>
 <body>
-    <x-toast />
+   @include('Components.toast')
   <!-- Conteneur principal sous forme de Fieldset -->
   <fieldset class="mon-fieldset">
       
